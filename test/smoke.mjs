@@ -180,6 +180,26 @@ if (fmt.sanitize({}, { alwaysShowFullBalance: false }).alwaysShowFullBalance !==
 }
 console.log("full balance visibility: ok");
 
+// --- peak (most expensive) Moscow-time windows: 04:00–07:00 and 09:00–13:00 MSK ---
+const peakCases = [
+	[Date.parse("2026-11-09T00:59:00Z"), false], // 03:59 MSK
+	[Date.parse("2026-11-09T01:00:00Z"), true], // 04:00 MSK
+	[Date.parse("2026-11-09T03:59:00Z"), true], // 06:59 MSK
+	[Date.parse("2026-11-09T04:00:00Z"), false], // 07:00 MSK
+	[Date.parse("2026-11-09T05:59:00Z"), false], // 08:59 MSK
+	[Date.parse("2026-11-09T06:00:00Z"), true], // 09:00 MSK
+	[Date.parse("2026-11-09T09:59:00Z"), true], // 12:59 MSK
+	[Date.parse("2026-11-09T10:00:00Z"), false], // 13:00 MSK
+	[Date.parse("2026-11-09T21:00:00Z"), false], // 00:00 MSK
+];
+for (const [timestamp, expected] of peakCases) {
+	const actual = fmt.isPeakTime(new Date(timestamp));
+	if (actual !== expected) {
+		throw new Error(`isPeakTime(${new Date(timestamp).toISOString()}) = ${actual}, expected ${expected}`);
+	}
+}
+console.log("peak time windows: ok");
+
 // --- placement math: clamping and the profile-button anchor ---
 const anchorNode = { getBoundingClientRect: () => ({ left: 8, top: 700, right: 272, bottom: 736, width: 264, height: 36 }) };
 globalThis.document.querySelectorAll = (selector) => (selector === "[data-signed-out]" ? [anchorNode] : []);

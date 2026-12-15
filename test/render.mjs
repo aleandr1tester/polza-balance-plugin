@@ -121,6 +121,12 @@ if (!/position:fixed/.test(darkHtml)) throw new Error("not fixed");
 if (!/left:\d+px/.test(darkHtml)) throw new Error("no left anchor");
 if (!/top:\d+px/.test(darkHtml)) throw new Error("no top anchor");
 
+// The "$" peak marker follows the Moscow-time peak windows.
+if (mod.__internals.isPeakTime(new Date()) !== darkHtml.includes("polza.ai $")) {
+	throw new Error("peak marker does not match isPeakTime()");
+}
+console.log("peak marker: ok");
+
 // … but the settings force them into the markup even before any data arrives.
 // "Полный баланс" follows "Зарезервировано": forcing the reserve shows both.
 const forced = mod.__internals.resolveSettings({ token: "smoke", alwaysShowReserved: true });
