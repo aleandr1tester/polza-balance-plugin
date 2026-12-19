@@ -200,6 +200,27 @@ for (const [timestamp, expected] of peakCases) {
 }
 console.log("peak time windows: ok");
 
+// --- Beijing-calendar weekdays only: weekends, PRC holidays and make-up working
+// weekends are off-peak even inside the 04:00–07:00 / 09:00–13:00 MSK windows ---
+const peakCalendarCases = [
+	[Date.parse("2026-12-19T01:30:00Z"), false, "Saturday 04:30 MSK"],
+	[Date.parse("2026-12-20T06:30:00Z"), false, "Sunday 09:30 MSK"],
+	[Date.parse("2026-01-01T01:30:00Z"), false, "New Year, Thursday 04:30 MSK"],
+	[Date.parse("2026-02-16T06:30:00Z"), false, "Spring Festival, Monday 09:30 MSK"],
+	[Date.parse("2026-10-01T01:30:00Z"), false, "National Day, Thursday 04:30 MSK"],
+	[Date.parse("2027-01-01T01:30:00Z"), false, "New Year, Friday 04:30 MSK"],
+	[Date.parse("2026-02-14T01:30:00Z"), false, "make-up working Saturday 04:30 MSK"],
+	[Date.parse("2026-11-09T01:30:00Z"), true, "normal Monday 04:30 MSK"],
+	[Date.parse("2026-11-09T06:30:00Z"), true, "normal Monday 09:30 MSK"],
+];
+for (const [timestamp, expected, label] of peakCalendarCases) {
+	const actual = fmt.isPeakTime(new Date(timestamp));
+	if (actual !== expected) {
+		throw new Error(`isPeakTime(${label}) = ${actual}, expected ${expected}`);
+	}
+}
+console.log("peak weekday/holiday calendar: ok");
+
 // --- placement math: clamping and the profile-button anchor ---
 const anchorNode = { getBoundingClientRect: () => ({ left: 8, top: 700, right: 272, bottom: 736, width: 264, height: 36 }) };
 globalThis.document.querySelectorAll = (selector) => (selector === "[data-signed-out]" ? [anchorNode] : []);
